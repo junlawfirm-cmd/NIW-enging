@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NIW 전략 평가 엔진 | Law Office of Hong-min Jun</title>
+  <meta name="description" content="NIW 1차 전략 평가(게이트키퍼): 점수·리스크·다음 단계 제시" />
+  <style>
+    :root{
+      --ink:#111827;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --bg:#f8fafc;
+      --card:#ffffff;
+      --accent:#0f172a;
+      --good:#065f46;
+      --warn:#92400e;
+      --bad:#991b1b;
+      --chip:#eef2ff;
+      --shadow: 0 10px 25px rgba(15,23,42,.08);
+      --radius: 14px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+      color:var(--ink); background:linear-gradient(180deg,#f8fafc,#fff);
+    }
+    header{
+      padding:28px 16px 10px;
+      max-width:980px; margin:0 auto;
+    }
+    .brand{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    }
+    .logo{
+      width:38px; height:38px; border-radius:10px;
+      background: linear-gradient(135deg, #111827, #334155);
+      box-shadow: var(--shadow);
+    }
+    h1{font-size:22px; margin:0}
+    .sub{color:var(--muted); margin:6px 0 0; line-height:1.5}
+    main{
+      max-width:980px; margin:0 auto; padding:16px;
+      display:grid; grid-template-columns: 1.2fr .8fr; gap:16px;
+    }
+    @media (max-width: 920px){ main{grid-template-columns:1fr} }
+    .card{
+      background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+      box-shadow: var(--shadow); padding:16px;
+    }
+    .section-title{
+      display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+      margin-bottom:8px;
+    }
+    .section-title h2{font-size:16px; margin:0}
+    .hint{color:var(--muted); font-size:12px}
+    .grid{
+      display:grid; grid-template-columns: 1fr 1fr; gap:12px;
+    }
+    @media (max-width: 720px){ .grid{grid-template-columns:1fr} }
+    label{display:block; font-size:12px; color:var(--muted); margin:8px 0 6px}
+    input[type="text"], input[type="email"], select, textarea{
+      width:100%; padding:10px 10px; border:1px solid var(--line); border-radius:10px;
+      font-size:14px; background:#fff;
+    }
+    textarea{min-height:92px; resize:vertical}
+    .q{
+      border-top:1px dashed var(--line);
+      padding-top:10px; margin-top:10px;
+    }
+    .q:first-child{border-top:0; padding-top:0; margin-top:0}
+    .choices{
+      display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;
+    }
+    .chip{
+      border:1px solid var(--line); background:var(--chip); color:var(--ink);
+      padding:8px 10px; border-radius:999px; font-size:13px;
+      cursor:pointer; user-select:none;
+    }
+    .chip[data-active="true"]{
+      background:#111827; color:#fff; border-color:#111827;
+    }
+    .actions{
+      display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;
+    }
+    button{
+      border:0; padding:10px 12px; border-radius:10px; cursor:pointer;
+      font-size:14px;
+    }
+    .btn-primary{background:#111827; color:#fff}
+    .btn-ghost{background:#fff; border:1px solid var(--line); color:var(--ink)}
+    .btn-danger{background:#991b1b; color:#fff}
+    .scorebox{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:12px; border-radius:12px; border:1px solid var(--line); background:#fff;
+    }
+    .score{
+      font-size:34px; font-weight:800; letter-spacing:-0.02em;
+    }
+    .badge{
+      padding:7px 10px; border-radius:999px; font-size:12px; font-weight:700; color:#fff;
+      white-space:nowrap;
+    }
+    .b-good{background:var(--good)}
+    .b-warn{background:var(--warn)}
+    .b-bad{background:var(--bad)}
+    .kpis{
+      display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:12px;
+    }
+    .kpi{
+      border:1px solid var(--line); border-radius:12px; padding:10px; background:#fff;
+    }
+    .kpi b{display:block; font-size:12px; color:var(--muted); margin-bottom:6px}
+    .kpi span{font-size:14px}
+    .list{
+      margin:10px 0 0; padding-left:18px; color:var(--ink); line-height:1.5;
+    }
+    .muted{color:var(--muted)}
+    .print-area{
+      border-top:1px solid var(--line); margin-top:14px; padding-top:14px;
+    }
+    .disclaimer{
+      font-size:12px; color:var(--muted); line-height:1.5;
+      border-top:1px solid var(--line); margin-top:16px; padding-top:12px;
+    }
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+    /* Print */
+    @media print{
+      header, .no-print{display:none !important;}
+      main{grid-template-columns:1fr; padding:0;}
+      .card{box-shadow:none;}
+      body{background:#fff;}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>NIW 전략 평가 엔진 (1차 게이트키퍼)</h1>
+        <p class="sub">
+          AI가 친절함과 문장력을 가져간 시대에, 의뢰인이 돈을 내는 것은 <b>판단력과 배제 능력</b>입니다.<br/>
+          본 도구는 “가능성 여부”가 아니라 “<b>전략적으로 진행할 가치가 있는지</b>”를 1차로 판정합니다.
+        </p>
+        <p class="sub muted">
+          Law Office of Hong-min Jun · askus@junlawfirm.com · 847-660-4233 / 317-701-2768
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left: Form -->
+    <section class="card">
+      <div class="section-title">
+        <h2>입력</h2>
+        <div class="hint">입력 후 “평가 실행”을 누르시면 점수/판정/리스크가 생성됩니다.</div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label>이름(선택)</label>
+          <input id="name" type="text" placeholder="홍길동" />
+        </div>
+        <div>
+          <label>이메일(선택)</label>
+          <input id="email" type="email" placeholder="email@example.com" />
+        </div>
+      </div>
+
+      <div class="q">
+        <label>전공/분야 (예: CVD, LiDAR, Cognitive Science 등)</label>
+        <input id="field" type="text" placeholder="예: Battery recycling / Hydrometallurgy / AI alignment" />
+      </div>
+
+      <div class="q">
+        <label>Proposed Endeavor(향후 미국에서 무엇을 하려는지) — 3~6문장</label>
+        <textarea id="endeavor" placeholder="미국에서 해결하려는 문제, 방법, 적용 산업/섹터, 1~3년 계획, 구체적 프로젝트/팀 등을 간단히 적어주세요."></textarea>
+      </div>
+
+      <div class="q">
+        <label>1) 학위/자격</label>
+        <div class="choices" data-q="degree">
+          <div class="chip" data-value="0">학사(또는 동등)</div>
+          <div class="chip" data-value="6">석사</div>
+          <div class="chip" data-value="10">박사</div>
+        </div>
+      </div>
+
+      <div class="q">
+        <label>2) 경력 연차(관련 분야)</label>
+        <div class="choices" data-q="expYears">
+          <div class="chip" data-value="2">0–3년</div>
+          <div class="chip" data-value="6">4–8년</div>
+          <div class="chip" data-value="10">9년 이상</div>
+        </div>
+      </div>
+
+      <div class="q">
+        <label>3) 탁월성의 ‘독립적 증거’ (회사 내부 평가만이 아닌 외부/객관 자료)</label>
+        <div class="choices" data-q="independent">
+          <div class="chip" data-value="0">거의 없음</div>
+          <div class="chip" data-value="6">일부 있음</div>
+          <div class="chip" data-value="12">충분히 있음</div>
+        </div>
+        <p class="hint">예: 인용/논문, 특허, 언론/미디어, 심사/리뷰, 협회 리더십, 외부 수상, 표준/가이드 기여 등</p>
+      </div>
+
+      <div class="q">
+        <label>4) 영향력/임팩트(성과가 ‘측정 가능한가’)</label>
+        <div class="choices" data-q="impact">
+          <div class="chip" data-value="0">정성적 설명 위주</div>
+          <div class="chip" data-value="6">부분적으로 수치화</div>
+          <div class="chip" data-value="12">명확한 수치/지표</div>
+        </div>
+        <p class="hint">예: 비용 절감액, 성능 개선률, 배포/도입 규모, 매출/생산성, 안전사고 감소, 특허 라이선스 등</p>
+      </div>
+
+      <div class="q">
+        <label>5) Proposed Endeavor의 구체성(회사/팀/프로젝트/섹터 수준까지)</label>
+        <div class="choices" data-q="clarity">
+          <div class="chip" data-value="0">추상적</div>
+          <div class="chip" data-value="8">중간(섹터·역할 정도)</div>
+          <div class="chip" data-value="16">구체적(대상·방법·로드맵)</div>
+        </div>
+      </div>
+
+      <div class="q">
+        <label>6) 미국 내 연계(네트워크/협업/수요/수혜자/고용가능성)</label>
+        <div class="choices" data-q="usTie">
+          <div class="chip" data-value="0">현재 없음</div>
+          <div class="chip" data-value="6">잠재적(접촉/협업 논의)</div>
+          <div class="chip" data-value="12">명확(오퍼/LOI/협업/계약)</div>
+        </div>
+      </div>
+
+      <div class="q">
+        <label>7) 리스크 요인(해당되는 것을 모두 선택)</label>
+        <div class="choices" data-q="risks" data-multi="true">
+          <div class="chip" data-penalty="8">성과가 팀 성과로만 보임</div>
+          <div class="chip" data-penalty="8">내부 평가·보너스·승진만 있음</div>
+          <div class="chip" data-penalty="10">Proposed Endeavor가 “보급/홍보” 수준</div>
+          <div class="chip" data-penalty="10">미국에서 할 일이 구체적이지 않음</div>
+          <div class="chip" data-penalty="6">증빙자료 부족(문서화 어려움)</div>
+          <div class="chip" data-penalty="6">분야가 너무 광범위/범용</div>
+        </div>
+      </div>
+
+      <div class="actions no-print">
+        <button class="btn-primary" id="run">평가 실행</button>
+        <button class="btn-ghost" id="download">결과 JSON 다운로드</button>
+        <button class="btn-ghost" id="print">인쇄 / PDF로 저장</button>
+        <button class="btn-danger" id="reset">초기화</button>
+      </div>
+
+      <div class="disclaimer">
+        <b>면책</b> 본 도구는 법률자문이 아니며, 입력된 정보에 기반한 1차 전략 판단 참고용입니다.
+        실제 진행 여부는 전체 자료 검토 및 상담을 통해 확정됩니다.
+      </div>
+    </section>
+
+    <!-- Right: Result -->
+    <aside class="card" id="resultCard">
+      <div class="section-title">
+        <h2>결과</h2>
+        <div class="hint mono" id="stamp">—</div>
+      </div>
+
+      <div class="scorebox">
+        <div>
+          <div class="muted" style="font-size:12px;margin-bottom:4px;">NIW 전략 점수</div>
+          <div class="score" id="score">—</div>
+        </div>
+        <div class="badge b-warn" id="badge">대기</div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><b>판정</b><span id="verdict">입력을 완료하고 평가를 실행하세요.</span></div>
+        <div class="kpi"><b>핵심 포인트</b><span id="headline">—</span></div>
+        <div class="kpi"><b>가장 큰 리스크</b><span id="topRisk">—</span></div>
+        <div class="kpi"><b>권장 다음 단계</b><span id="nextStep">—</span></div>
+      </div>
+
+      <div class="print-area">
+        <div class="section-title">
+          <h2>리스크 요약</h2>
+          <div class="hint">“무엇을 빼야 하는가”가 전략의 핵심입니다.</div>
+        </div>
+        <ul class="list" id="riskList">
+          <li class="muted">아직 평가 전입니다.</li>
+        </ul>
+      </div>
+
+      <div class="print-area">
+        <div class="section-title">
+          <h2>입력 요약</h2>
+          <div class="hint">상담 요청 시 이 요약을 첨부하시면 효율이 올라갑니다.</div>
+        </div>
+        <div class="muted" style="font-size:13px;line-height:1.5" id="summary">
+          —
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        <b>운영 원칙</b> AI 시대에 사람들은 친절한 문장에 돈을 내지 않습니다.
+        <b>판단력과 배제 능력</b>이 가치입니다. 본 도구는 그 기준을 공개합니다.
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // Simple deterministic scoring engine (client-side)
+    const state = {
+      degree: null,
+      expYears: null,
+      independent: null,
+      impact: null,
+      clarity: null,
+      usTie: null,
+      risks: new Set()
+    };
+
+    function nowStamp(){
+      const d = new Date();
+      const pad = n => String(n).padStart(2,'0');
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function setActive(chip, active){
+      chip.dataset.active = active ? "true" : "false";
+    }
+
+    function initChips(){
+      document.querySelectorAll('.choices').forEach(group=>{
+        const q = group.dataset.q;
+        const multi = group.dataset.multi === "true";
+        group.querySelectorAll('.chip').forEach(chip=>{
+          setActive(chip,false);
+          chip.addEventListener('click', ()=>{
+            if(multi){
+              const penalty = Number(chip.dataset.penalty || 0);
+              const key = `${q}:${penalty}:${chip.textContent.trim()}`;
+              if(state.risks.has(key)){
+                state.risks.delete(key);
+                setActive(chip,false);
+              }else{
+                state.risks.add(key);
+                setActive(chip,true);
+              }
+              return;
+            }
+            // single select
+            group.querySelectorAll('.chip').forEach(c=>setActive(c,false));
+            setActive(chip,true);
+            state[q] = Number(chip.dataset.value);
+          });
+        });
+      });
+    }
+
+    function compute(){
+      const baseMax = 10+10+12+12+16+12; // =72
+      const required = ["degree","expYears","independent","impact","clarity","usTie"];
+      const missing = required.filter(k => state[k] === null);
+
+      // penalties
+      let penalty = 0;
+      const riskItems = [];
+      state.risks.forEach(key=>{
+        const parts = key.split(':');
+        const p = Number(parts[1] || 0);
+        const label = parts.slice(2).join(':');
+        penalty += p;
+        riskItems.push({penalty:p, label});
+      });
+      riskItems.sort((a,b)=>b.penalty-a.penalty);
+
+      const base = required.reduce((sum,k)=>sum+(state[k]||0),0);
+      // normalize to 0-100 with penalties
+      let score = Math.round((base / baseMax) * 100);
+      score = Math.max(0, Math.min(100, score - penalty));
+
+      // verdict logic
+      let verdict, badgeClass, badgeText, headline, topRisk, nextStep;
+      if(missing.length){
+        verdict = `아직 선택되지 않은 항목이 있습니다: ${missing.join(", ")}`;
+        badgeClass = "b-warn"; badgeText = "대기";
+        headline = "입력을 완료하시면 판정이 나옵니다.";
+        topRisk = "—";
+        nextStep = "필수 항목을 선택한 뒤 다시 실행하세요.";
+      } else {
+        if(score >= 78){
+          verdict = "Proceed (진행 권장)";
+          badgeClass = "b-good"; badgeText = "Proceed";
+          headline = "핵심 논리 설계로 승부 가능한 구간입니다.";
+          topRisk = riskItems[0] ? `${riskItems[0].label} (-${riskItems[0].penalty})` : "특이 리스크 없음";
+          nextStep = "증거 패키지(독립성/임팩트) 강화 + Proposed Endeavor를 1~3년 로드맵으로 고정";
+        } else if(score >= 60){
+          verdict = "Conditional (조건부: 보강 후 진행)";
+          badgeClass = "b-warn"; badgeText = "Conditional";
+          headline = "현재는 설득력이 부족할 수 있어, ‘배제/선택’이 필요합니다.";
+          topRisk = riskItems[0] ? `${riskItems[0].label} (-${riskItems[0].penalty})` : "독립성/구체성 보강 필요";
+          nextStep = "가장 큰 리스크 1~2개를 제거하는 방향으로 자료/스토리 재편(버릴 것부터 정리)";
+        } else {
+          verdict = "Not recommended (현 시점 비권장)";
+          badgeClass = "b-bad"; badgeText = "Stop";
+          headline = "지금 접수는 리스크 대비 기대값이 낮습니다.";
+          topRisk = riskItems[0] ? `${riskItems[0].label} (-${riskItems[0].penalty})` : "전반적 근거 부족";
+          nextStep = "6~12개월 트랙(독립적 증거/구체적 계획/미국 연계) 마련 후 재평가 권장";
+        }
+      }
+
+      return { score, base, baseMax, penalty, missing, riskItems, verdict, badgeClass, badgeText, headline, topRisk, nextStep };
+    }
+
+    function render(res){
+      document.getElementById('stamp').textContent = `Generated: ${nowStamp()}`;
+      document.getElementById('score').textContent = String(res.score);
+      const badge = document.getElementById('badge');
+      badge.className = `badge ${res.badgeClass}`;
+      badge.textContent = res.badgeText;
+
+      document.getElementById('verdict').textContent = res.verdict;
+      document.getElementById('headline').textContent = res.headline;
+      document.getElementById('topRisk').textContent = res.topRisk;
+      document.getElementById('nextStep').textContent = res.nextStep;
+
+      const list = document.getElementById('riskList');
+      list.innerHTML = "";
+      if(res.missing.length){
+        const li = document.createElement('li');
+        li.className = "muted";
+        li.textContent = "평가 전입니다. 필수 항목을 선택하세요.";
+        list.appendChild(li);
+      } else if(res.riskItems.length === 0){
+        const li = document.createElement('li');
+        li.textContent = "선택된 리스크 항목이 없습니다. (실제 상담에서는 ‘보이지 않는 리스크’도 점검합니다.)";
+        list.appendChild(li);
+      } else {
+        res.riskItems.forEach(r=>{
+          const li = document.createElement('li');
+          li.textContent = `${r.label} (감점: -${r.penalty})`;
+          list.appendChild(li);
+        });
+      }
+
+      // summary
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const field = document.getElementById('field').value.trim();
+      const endeavor = document.getElementById('endeavor').value.trim();
+
+      const summary = [
+        name ? `이름: ${name}` : null,
+        email ? `이메일: ${email}` : null,
+        field ? `분야: ${field}` : null,
+        endeavor ? `Proposed Endeavor: ${endeavor}` : "Proposed Endeavor: (미입력)"
+      ].filter(Boolean).join("<br/>");
+
+      document.getElementById('summary').innerHTML = summary;
+    }
+
+    function getPayload(){
+      const res = compute();
+      return {
+        meta: {
+          generatedAt: new Date().toISOString(),
+          tool: "NIW Strategy Gatekeeper (client-side)",
+          firm: "Law Office of Hong-min Jun"
+        },
+        input: {
+          name: document.getElementById('name').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          field: document.getElementById('field').value.trim(),
+          proposedEndeavor: document.getElementById('endeavor').value.trim(),
+          scores: {
+            degree: state.degree, expYears: state.expYears, independent: state.independent,
+            impact: state.impact, clarity: state.clarity, usTie: state.usTie
+          },
+          risks: Array.from(state.risks).map(k=>{
+            const parts = k.split(':');
+            return { label: parts.slice(2).join(':'), penalty: Number(parts[1]||0) };
+          })
+        },
+        output: {
+          score: res.score,
+          verdict: res.verdict,
+          headline: res.headline,
+          topRisk: res.topRisk,
+          nextStep: res.nextStep
+        }
+      };
+    }
+
+    function resetAll(){
+      // reset state
+      Object.keys(state).forEach(k=>{
+        if(k === "risks") state.risks = new Set();
+        else state[k] = null;
+      });
+
+      // reset form
+      ["name","email","field","endeavor"].forEach(id=>document.getElementById(id).value="");
+
+      // reset chips
+      document.querySelectorAll('.chip').forEach(ch=>setActive(ch,false));
+
+      // reset result
+      render({
+        score:"—", verdict:"입력을 완료하고 평가를 실행하세요.", badgeClass:"b-warn", badgeText:"대기",
+        headline:"—", topRisk:"—", nextStep:"—", missing:["all"], riskItems:[]
+      });
+    }
+
+    // Bind buttons
+    document.addEventListener('DOMContentLoaded', ()=>{
+      initChips();
+      resetAll();
+
+      document.getElementById('run').addEventListener('click', ()=>{
+        const res = compute();
+        render(res);
+      });
+
+      document.getElementById('download').addEventListener('click', ()=>{
+        const payload = getPayload();
+        const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `niw_gatekeeper_result_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      document.getElementById('print').addEventListener('click', ()=>{
+        const res = compute();
+        render(res);
+        window.print();
+      });
+
+      document.getElementById('reset').addEventListener('click', resetAll);
+    });
+  </script>
+</body>
+</html>
